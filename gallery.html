@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Gallery</title>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #f9f7ff, #fde6ff);
+      color: #333;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+    }
+
+    header h1 {
+      font-family: "Playfair Display", serif;
+      font-size: 2.3rem;
+      color: #4353b3;
+      margin-bottom: 0.5rem;
+    }
+
+    .gallery-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 25px;
+      padding: 2rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .photo {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      aspect-ratio: 3 / 4;
+      background: #eee;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .photo:hover img {
+      transform: scale(1.07);
+    }
+
+    .photo:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 100;
+    }
+
+    .modal.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-content {
+      background: #fff;
+      border-radius: 20px;
+      padding: 1.5rem;
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      animation: pop 0.3s ease forwards;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-content img {
+      width: 100%;
+      border-radius: 15px;
+      margin-bottom: 1rem;
+    }
+
+    .modal-content p {
+      color: #555;
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .close-btn {
+      background: linear-gradient(135deg, #7b92ff, #f3a6ff);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.4rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .close-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(123,146,255,0.3);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      margin: 2rem auto;
+      background: linear-gradient(135deg, #7b92ff, #f3a6ff);
+      color: #fff;
+      font-weight: 500;
+      padding: 0.8rem 1.6rem;
+      border-radius: 30px;
+      transition: 0.3s;
+    }
+
+    .back-btn:hover {
+      box-shadow: 0 6px 20px rgba(123, 146, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      color: #888;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .gallery-container {
+        padding: 1rem;
+        gap: 15px;
+      }
+      .photo {
+        aspect-ratio: 1 / 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Our Gallery</h1>
+  </header>
+
+  <section class="gallery-container">
+    <div class="photo"><img src="gal3.jpg" alt="Foto 1" data-desc="anw ini aga alay si vin tapi aku generate foto kita pake AI karna kek sepengen itu punya foto bareng hahaha malu"></div>
+    <div class="photo"><img src="gal4.jpg" alt="Foto 2" data-desc="lucu bgt aku kirim kamu barang dan ga nyangka notesnya masih kamu simpen bahkan kamu taruh di case hp kek lucu bgttt "></div>
+    <div class="photo"><img src="gal5.jpg" alt="Foto 3" data-desc="ntah aku pengen masukin ini karna kek kalian mirip dan lucuuu kek liat apin junior"></div>
+    <div class="photo"><img src="gal6.jpg" alt="Foto 4" data-desc="bangke di foto ini aku jujurly kek insecure kek kamu ganteng bgt gmn nanti kalo ketemu aku trs km ngilang mana aku dah baper lagi"></div>
+    <div class="photo"><img src="ah6.jpg" alt="Foto 5" data-desc="tbh ini salah satu foto yang aku suka banget si kek lucu woilah"></div>
+    <div class="photo"><img src="ah1.jpg" alt="Foto 6" data-desc="SUMPA INI FOTO YANG AKU PALING SUKA TAUUU LUCU BGT KITA ISHHH"></div>
+    <div class="photo"><img src="gal7.jpg" alt="Foto 7" data-desc="pas kamu pap ini tbh aku deg deg an karna kan kek bentar lagi kita ketemu kann aku tu yang kek aaaa takutttt maluuuuu"></div>
+    <div class="photo"><img src="gal8.jpg" alt="Foto 8" data-desc="sumpa kek kayutangan tu kamu banget, semuaa detailnya tu isinya kamu"></div>
+    <div class="photo"><img src="gal9.jpg" alt="Foto 9" data-desc="huuu happy sekaligus sedih si mengingat beberpa jam lagi kita udah ga ketemu"></div>
+    <div class="photo"><img src="gal10.jpg" alt="Foto 10" data-desc="hufttt semenjak sama kamu kaya happy bgt tapi kamu pergi kek hampa njir malas"></div>
+    <div class="photo"><img src="gal11.jpg" alt="Foto 11" data-desc="hahaha makasih ya pin sudah selalu mengapresiasi semua bakingkku walaupun bentuknya huekk jelek dan rasanya ga jelas"></div>
+     <div class="photo"><img src="gal13.jpg" alt="Foto 11" data-desc="makasih ya udah selalu ngerayain aku walaupun kamuu lagi jauh dr aku"></div>
+  </section>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <img id="modalImg" src="" alt="Foto">
+      <p id="modalDesc">Deskripsi foto</p>
+      <button class="close-btn" id="closeModal">Tutup</button>
+    </div>
+  </div>
+
+  <div style="text-align: center;">
+    <a href="index.html" class="back-btn">
+      <i class="ri-arrow-left-line"></i> Kembali
+    </a>
+  </div>
+
+  <footer>
+    © 2025 – Our Journey
+  </footer>
+
+  <script>
+    const photos = document.querySelectorAll(".photo img");
+    const modal = document.getElementById("modal");
+    const modalImg = document.getElementById("modalImg");
+    const modalDesc = document.getElementById("modalDesc");
+    const closeModal = document.getElementById("closeModal");
+
+    photos.forEach(photo => {
+      photo.addEventListener("click", () => {
+        modalImg.src = photo.src;
+        modalDesc.textContent = photo.dataset.desc || "Kenangan indah yang tak tergantikan 💕";
+        modal.classList.add("show");
+      });
+    });
+
+    closeModal.addEventListener("click", () => {
+      modal.classList.remove("show");
+    });
+
+    modal.addEventListener("click", e => {
+      if (e.target === modal) modal.classList.remove("show");
+    });
+  </script>
+</body>
+</html>

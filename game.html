@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+  }
+
+  body {
+    background: linear-gradient(180deg, #f9faff, #ffffff);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1rem;
+  }
+
+  h1 {
+    font-family: "Playfair Display", serif;
+    color: #4353b3;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    color: #555;
+    margin-bottom: 2rem;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 8px;
+    max-width: 700px;
+    margin-bottom: 2rem;
+  }
+
+  .cell {
+    width: 60px;
+    height: 60px;
+    background: #f0f3ff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    color: #4353b3;
+    cursor: pointer;
+    transition: 0.3s ease;
+  }
+
+  .cell:hover {
+    background: #dce3ff;
+    transform: translateY(-3px);
+  }
+
+  .opened {
+    background: #ffedf7 !important;
+    color: #d95f9b;
+    cursor: default;
+  }
+
+  .random-btn, .back-btn {
+    background: linear-gradient(135deg, #7b92ff, #f3a6ff);
+    border: none;
+    color: white;
+    padding: 0.9rem 2.2rem;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(123,146,255,0.3);
+    transition: 0.3s ease;
+    margin: 0.5rem;
+  }
+
+  .random-btn:hover, .back-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(123,146,255,0.4);
+  }
+
+  .random-number {
+    margin-top: 1rem;
+    font-size: 1.3rem;
+    color: #333;
+    font-weight: 500;
+  }
+
+  /* Modal */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .modal.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal-content {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 20px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    transform: scale(0.8);
+    transition: transform 0.3s ease;
+  }
+
+  .modal.show .modal-content {
+    transform: scale(1);
+  }
+
+  .modal h2 {
+    font-family: "Playfair Display", serif;
+    color: #4353b3;
+    margin-bottom: 1rem;
+  }
+
+  .modal p {
+    color: #555;
+    margin-bottom: 1.5rem;
+  }
+
+  .close-btn {
+    background: #f3a6ff;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .close-btn:hover {
+    background: #e589f5;
+  }
+
+  @media (max-width: 600px) {
+    .cell {
+      width: 40px;
+      height: 40px;
+      font-size: 0.8rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>100 Pertanyaan</h1>
+<p>Klik tombol acak untuk menentukan nomor, lalu buka kotak yang sesuai!</p>
+
+<div>
+  <button class="random-btn" id="randomBtn">Acak Nomor 🎲</button>
+  <button class="back-btn" onclick="window.location.href='index.html'">← Kembali</button>
+</div>
+
+<div class="random-number" id="randomNumber">Nomor belum diacak</div>
+
+<div class="board" id="board"></div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h2>Pertanyaan</h2>
+    <p id="questionText">...</p>
+    <button class="close-btn" id="closeModal">Tutup</button>
+  </div>
+</div>
+
+<script>
+  const board = document.getElementById('board');
+  const modal = document.getElementById('modal');
+  const questionText = document.getElementById('questionText');
+  const randomBtn = document.getElementById('randomBtn');
+  const randomNumber = document.getElementById('randomNumber');
+  const closeModal = document.getElementById('closeModal');
+
+  // Daftar pertanyaan
+  const questions = {
+    1: "Apa hal kecil dariku yang paling kamu suka?",
+    3: "Kalau kita lagi jauh, hal apa yang paling kamu rindukan?",
+    5: "Menurut kamu, definisi cinta itu apa sih?",
+    8: "Apa kenangan pertama yang kamu inget tentang aku?",
+    10: "Kapan terakhir kali kamu ngerasa benar-benar disayang?",
+    12: "Kalimat apa yang pengen kamu denger tiap pagi?",
+    15: "Kalau kita bisa liburan berdua ke mana pun, kamu pilih ke mana?",
+    17: "Hal apa yang bisa langsung bikin kamu tenang?",
+    19: "Apa kebiasaan kecilku yang menurutmu lucu tapi nyebelin?",
+    22: "Kalau hubungan kita film, genre-nya apa?",
+    24: "Apa hal yang pengen kamu ubah dari diri sendiri demi hubungan ini?",
+    25: "Kapan kamu paling merasa beruntung punya aku?",
+    27: "Apa hal yang kamu takutkan kalau nanti kita pisah jarak lagi?",
+    30: "Kalimat manis apa yang belum pernah kamu bilang ke aku?",
+    33: "Siapa yang biasanya duluan ngalah pas kita berdebat?",
+    35: "Kalau aku lagi bad mood, kamu biasanya gimana ngadepinnya?",
+    37: "Menurutmu hubungan yang sehat itu seperti apa?",
+    40: "Hal apa yang bikin kamu yakin sama hubungan ini?",
+    42: "Kapan kamu ngerasa paling disayang sama aku?",
+    45: "Apa hal yang belum sempat kamu ceritain ke aku?",
+    47: "Kalau kita punya rumah nanti, suasananya pengen kayak gimana?",
+    50: "Apa hal yang pengen kamu capai bareng aku?",
+    53: "Kapan pertama kali kamu sadar kamu suka aku?",
+    55: "Kalimat yang paling bikin kamu ngerasa aman dari aku apa?",
+    57: "Hal apa yang paling kamu takutin kehilangan dari aku?",
+    60: "Kalau cuma bisa ngulang satu momen bareng aku, kamu pilih yang mana?",
+    63: "Apa yang paling kamu syukuri dari hubungan kita?",
+    65: "Kalau kita lagi LDR, gimana caramu tetep ngerasa dekat?",
+    68: "Hal apa yang kamu pengen aku tau tanpa harus kamu bilang?",
+    70: "Kalimat sederhana tapi dalam buat aku dong 🥺",
+    72: "Apa hal kecil yang kamu pengen kita lakuin bareng tiap hari?",
+    75: "Apa arti 'rumah' buat kamu?",
+    77: "Kapan terakhir kamu ngerasa deg-degan karena aku?",
+    80: "Kalau aku tokoh film, aku cocoknya jadi siapa?",
+    82: "Apa hal yang pengen kamu pelajari bareng aku?",
+    85: "Kalimat 'aku cinta kamu' tuh berarti apa buatmu?",
+    87: "Kapan kamu paling ngerasa aku ngerti kamu?",
+    90: "Kalau nanti kita punya waktu seharian buat berdua aja, mau ngapain?",
+    92: "Hal apa yang pengen kamu bilang tapi belum berani?",
+    95: "Apa bentuk kasih sayang yang paling kamu suka?",
+    97: "Apa momen kecil yang paling kamu inget tentang kita?",
+    100: "Kalau hubungan kita lagu, judulnya apa? 🎶"
+  };
+
+  // Generate 100 kotak
+  for (let i = 1; i <= 100; i++) {
+    const cell = document.createElement('div');
+    cell.classList.add('cell');
+    cell.textContent = i;
+    cell.addEventListener('click', () => openQuestion(i, cell));
+    board.appendChild(cell);
+  }
+
+  function openQuestion(num, cell) {
+    if (cell.classList.contains('opened')) return;
+    const q = questions[num] || "Belum ada pertanyaan, tapi kamu bisa cerita sesuatu yang jujur hari ini 💬";
+    questionText.textContent = q;
+    modal.classList.add('show');
+    cell.classList.add('opened');
+  }
+
+  randomBtn.addEventListener('click', () => {
+    const rand = Math.floor(Math.random() * 100) + 1;
+    randomNumber.textContent = `Nomor yang keluar: ${rand}`;
+    window.scrollTo({ top: board.offsetTop - 50, behavior: 'smooth' });
+  });
+
+  closeModal.addEventListener('click', () => {
+    modal.classList.remove('show');
+  });
+</script>
+
+</body>
+</html>
